@@ -7,11 +7,11 @@ const {getPoolInfo} = require("../blockchain/get_pool_info")
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const ammConst = require("../types/amm")
 
+const conf = require("config")
 let CHAIN = 'ethereum'
 
+const RPC_URL = conf[CHAIN].rpc
 
-
-const RPC_URL = process.env.RPC_URL || "https://still-frosty-county.quiknode.pro/ecd5b54a013b4aa1a28cca4148aa9a55a3164629";
 if (!RPC_URL) {
     console.error("Missing RPC_URL env var");
     process.exit(1);

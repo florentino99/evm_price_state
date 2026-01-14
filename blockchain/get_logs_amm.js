@@ -20,15 +20,8 @@
  */
 
 const { ethers } = require("ethers");
+const conf = require("config");
 
-// =========================
-// FIXED CONFIG (assumptions)
-// =========================
-const CHAIN = {
-    name: "ethereum",
-    chainId: 1,
-    rpcUrl: "https://still-frosty-county.quiknode.pro/ecd5b54a013b4aa1a28cca4148aa9a55a3164629",
-};
 
 // Chunk size (how many blocks per getLogs call)
 const CHUNK_SIZE = 250;
@@ -87,15 +80,15 @@ async function mapLimit(items, limit, fn) {
     return out;
 }
 
-async function getAmmFromLog(START_BLOCK, END_BLOCK) {
-    if (!CHAIN.rpcUrl) throw new Error("Missing rpcUrl in CHAIN config");
+async function getAmmFromLog(START_BLOCK, END_BLOCK, chain='ethereum') {
+    if (!conf[chain].rpc) throw new Error("Missing rpc config");
     if (!Number.isInteger(START_BLOCK) || !Number.isInteger(END_BLOCK) || START_BLOCK <= 0 || END_BLOCK <= 0) {
         throw new Error("START_BLOCK/END_BLOCK must be positive integers");
     }
     if (END_BLOCK < START_BLOCK) throw new Error("END_BLOCK must be >= START_BLOCK");
 
     const chunkSize = clamp(CHUNK_SIZE, 1, 5000);
-    const provider = new ethers.JsonRpcProvider(CHAIN.rpcUrl);
+    const provider = new ethers.JsonRpcProvider(conf[chain].rpc);
 
     // -------------------------
     // Uniswap topics
@@ -188,8 +181,6 @@ async function getAmmFromLog(START_BLOCK, END_BLOCK) {
 
     const totalBlocks = END_BLOCK - START_BLOCK + 1;
     if (VERBOSE) {
-        console.log(`--- Scan start (${CHAIN.name}) ---`);
-        console.log(`RPC: ${CHAIN.rpcUrl}`);
         console.log(`Range: ${START_BLOCK} -> ${END_BLOCK} (${totalBlocks} blocks)`);
         console.log(`Chunk size: ${chunkSize}`);
         console.log(`Balancer Vault: ${BALANCER_V2_VAULT}\n`);

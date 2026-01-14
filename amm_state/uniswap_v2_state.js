@@ -27,15 +27,7 @@
  */
 
 const { ethers } = require("ethers");
-
-// =========================
-// HARD-CODED INPUTS
-// =========================
-const RPC_URL = "https://still-frosty-county.quiknode.pro/ecd5b54a013b4aa1a28cca4148aa9a55a3164629"; // replace if you want
-const blockTag = "latest";                 // or a block number, e.g. 19000000
-
-// Only required: the Uniswap V2 pair address
-const PAIR_ADDRESS = "0xB4e16d0168e52d35CaCD2c6185b44281Ec28C9Dc"; // Example: USDC/WETH (Uniswap V2)
+const conf = require("config")
 
 // Choose direction:
 //  - "sell": token0 -> token1 (push P down)
@@ -104,11 +96,11 @@ function amountToken1ToMovePriceUp(r1Raw, movePct) {
     return (r1Raw * factor1e18) / ONE;
 }
 
-async function uniswapV2Depth(poolAddress, targetToken, blockTag='latest') {
+async function uniswapV2Depth(poolAddress, targetToken, blockTag='latest', chain='ethereum') {
    
     if (!(MOVE_PCT > 0)) return null
 
-    const provider = new ethers.JsonRpcProvider(RPC_URL);
+    const provider = new ethers.JsonRpcProvider(conf[chain].rpc);
     const pair = new ethers.Contract(poolAddress, IUniswapV2PairABI, provider);
 
     const [token0Addr, token1Addr] = await Promise.all([

@@ -16,10 +16,8 @@
  */
 
 const { ethers } = require("ethers");
+const conf = require("config")
 
-// ============== CONFIG ==============
-const RPC_URL = process.env.RPC_URL || "https://still-frosty-county.quiknode.pro/ecd5b54a013b4aa1a28cca4148aa9a55a3164629"; // change if needed
-const CHAIN_ID = Number(process.env.CHAIN_ID || 1);
 
 // Ethereum mainnet Balancer Vault (change for other chains)
 const BALANCER_V2_VAULT = (process.env.BALANCER_V2_VAULT ||
@@ -161,8 +159,8 @@ async function getCurveTokenAt(provider, poolAddr, i) {
  * @param {object} poolList
  * @returns {object} info
  */
-async function getPoolInfo(poolList) {
-    const provider = new ethers.JsonRpcProvider(RPC_URL);
+async function getPoolInfo(poolList, chain='ethereum') {
+    const provider = new ethers.JsonRpcProvider(conf[chain].rpc);
     const vault = new ethers.Contract(BALANCER_V2_VAULT, BAL_VAULT_ABI, provider);
 
     const out = {
